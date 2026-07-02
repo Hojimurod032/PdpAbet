@@ -1,18 +1,19 @@
 from django.contrib.auth.hashers import check_password
 from django.db.models import Model
-from django.http import JsonResponse
+from drf_yasg.utils import swagger_auto_schema
 from rest_framework import status
 from rest_framework.generics import CreateAPIView, ListAPIView, ListCreateAPIView, RetrieveDestroyAPIView, \
-    RetrieveUpdateAPIView
+    RetrieveUpdateAPIView, UpdateAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from apps.models import User, Restaurants, MenuItems
+from apps.models import User, Restaurants, MenuItems, Orders, Payments
 from apps.serializers import RegisterSerializer, RestaurantSerializer, LoginSerializer, LogoutSerializer, \
-    ProfileSerializer, MenuItemSerializer, MenuCategorySerializer
+    ProfileSerializer, MenuItemSerializer, MenuCategorySerializer, OrderSerializer, OrderStatusSerializer, \
+    PaymentSerializer
 
 
 class RegisterCreateAPIView(CreateAPIView):
@@ -116,3 +117,64 @@ class MenuItemUpdateAPIView(RetrieveUpdateAPIView):
     queryset = MenuItems.objects.all()
     serializer_class = MenuItemSerializer
     lookup_url_kwarg = 'id'
+
+
+class OrderDetailAPIView(RetrieveDestroyAPIView):
+    queryset = Orders.objects.all()
+    serializer_class = OrderSerializer
+    lookup_url_kwarg = 'id'
+
+
+class OrderCreateAPIView(ListCreateAPIView):
+    queryset = Orders.objects.all()
+    serializer_class = OrderSerializer
+
+
+@swagger_auto_schema(tags=['Orders'])
+class OrderUpdateAPIView(RetrieveUpdateAPIView):
+    queryset = Orders.objects.all()
+    serializer_class = OrderSerializer
+    lookup_url_kwarg = 'id'
+
+
+class OrderStatusUpdateAPIView(RetrieveUpdateAPIView):
+    serializer_class = OrderStatusSerializer
+    queryset = Orders.objects.all()
+    lookup_url_kwarg = 'id'
+
+
+class UserOrderListView(ListAPIView):
+    serializer_class = OrderSerializer
+
+    def get_queryset(self):
+        user_id = self.kwargs['id']
+        user_data = Orders.objects.filter(user_id=user_id)
+        return user_data
+
+
+class RestaurantOrderListView(ListAPIView):
+    serializer_class = OrderSerializer
+
+    def get_queryset(self):
+        res_id = self.kwargs['id']
+        res_data = Orders.objects.filter(restaurants=res_id)
+        return res_data
+
+
+# class PaymentAPIView(ListAPIView):
+#     serializer_class = PaymentSerializer
+#     queryset = Payments.objects.all()
+#
+
+class PaymentCreateAPIView(ListCreateAPIView):
+    serializer_class = PaymentSerializer
+    queryset = Payments.objects.all()
+
+
+class PaymentOrderAPIView(ListAPIView):
+    serializer_class = PaymentSerializer
+
+    def get_queryset(self):
+        res_id = self.kwargs['id']
+        res_data = Payments.objects.filter(order_id=res_id)
+        return res_data

@@ -86,13 +86,10 @@ class OrderSerializer(ModelSerializer):
         ]
 
 
-class OrderCreateSerializer(ModelSerializer):
+class OrderStatusSerializer(ModelSerializer):
     class Meta:
         model = Orders
-        fields = [
-            'user', 'restaurants', 'total_amount', 'status',
-            'delivery_address', 'delivery_time', 'special_instructions'
-        ]
+        fields = ['id', 'status']
 
 
 class PaymentSerializer(ModelSerializer):
@@ -102,4 +99,12 @@ class PaymentSerializer(ModelSerializer):
             'id', 'order',
             'amount', 'status', 'payment_method',
             'transaction_id', 'created_at'
+        ]
+
+
+class PaymentStatusSerializer(ModelSerializer):
+    class Meta:
+        model = Payments
+        fields = [
+            'id', 'status'
         ]
